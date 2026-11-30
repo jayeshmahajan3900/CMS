@@ -1,0 +1,130 @@
+﻿@model MDIndiaTask.ViewModels.CustomerFormViewModel
+
+@{
+    ViewData["Title"] = "Customer Management";
+}
+
+<div class="customer-page">
+    <div class="page-heading">
+        <h1>Customer Management</h1>
+        <a class="btn btn-outline-primary" asp-controller="Customer" asp-action="Index">+ New Customer</a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="alert">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="card-panel">
+        <h2 class="section-title">Search Customer</h2>
+        <form asp-controller="Customer" asp-action="Index" method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-4">
+                <label for="searchId" class="form-label">Customer ID</label>
+                <input id="searchId" type="number" name="id" min="1" class="form-control" placeholder="Enter customer ID" />
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary">Search</button></div>
+        </form>
+    </div>
+
+    <form asp-controller="Customer" asp-action="Save" method="post" id="customerForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="CustomerId" />
+        <div class="card-panel">
+            <h2 class="section-title">Customer Details</h2>
+            <div class="customer-grid">
+                <div class="field">
+                    <label>Customer ID</label>
+                    <input class="form-control" value="@(Model.CustomerId?.ToString() ?? "Auto-generated")" readonly />
+                </div>
+                <div class="field">
+                    <label asp-for="FirstName">First Name</label>
+                    <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="LastName">Last Name</label>
+                    <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="LastName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="DateOfBirth">Date of Birth</label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                </div>
+                <div class="field">
+                    <label asp-for="Gender">Gender</label>
+                    <select asp-for="Gender" class="form-select">
+                        <option value="">Select gender</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <h2 class="section-title">Customer Address</h2>
+            <div class="table-responsive">
+                <table id="addressTable" class="address-table">
+                    <thead><tr><th>Address</th><th>Pincode</th><th>City</th><th>State</th><th>Country</th><th>Add / Remove</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Addresses.Count; i++)
+                        {
+                            <tr>
+                                <td><input type="hidden" asp-for="Addresses[i].AddressId" /><input asp-for="Addresses[i].Address" class="form-control" placeholder="Address" /></td>
+                                <td><input asp-for="Addresses[i].Pincode" class="form-control" placeholder="Pincode" /></td>
+                                <td><input asp-for="Addresses[i].City" class="form-control" placeholder="City" /></td>
+                                <td><input asp-for="Addresses[i].State" class="form-control" placeholder="State" /></td>
+                                <td><input asp-for="Addresses[i].Country" class="form-control" placeholder="Country" /></td>
+                                <td><div class="address-actions"><button type="button" class="btn-add" onclick="addAddressRow()" aria-label="Add address">+</button><button type="button" class="btn-remove" onclick="removeAddressRow(this)" aria-label="Remove address">−</button></div></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline-secondary" onclick="resetCustomerForm()">Reset</button>
+                <button type="submit" class="btn btn-primary px-4">Save Customer</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<template id="addressTemplate">
+    <tr>
+        <td><input type="hidden" name="Addresses[__index__].AddressId" value="" /><input name="Addresses[__index__].Address" class="form-control" placeholder="Address" /></td>
+        <td><input name="Addresses[__index__].Pincode" class="form-control" placeholder="Pincode" /></td>
+        <td><input name="Addresses[__index__].City" class="form-control" placeholder="City" /></td>
+        <td><input name="Addresses[__index__].State" class="form-control" placeholder="State" /></td>
+        <td><input name="Addresses[__index__].Country" class="form-control" placeholder="Country" /></td>
+        <td><div class="address-actions"><button type="button" class="btn-add" onclick="addAddressRow()">+</button><button type="button" class="btn-remove" onclick="removeAddressRow(this)">−</button></div></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function addAddressRow() {
+            const tbody = document.querySelector('#addressTable tbody');
+            const index = tbody.rows.length;
+            const html = document.querySelector('#addressTemplate').innerHTML.replaceAll('__index__', index);
+            tbody.insertAdjacentHTML('beforeend', html);
+        }
+
+        function removeAddressRow(button) {
+            const tbody = document.querySelector('#addressTable tbody');
+            if (tbody.rows.length === 1) { alert('At least one address row is required.'); return; }
+            button.closest('tr').remove();
+            Array.from(tbody.rows).forEach((row, index) => row.querySelectorAll('input[name]').forEach(input => {
+                input.name = input.name.replace(/Addresses\[\d+\]/g, `Addresses[${index}]`);
+            }));
+        }
+
+        function resetCustomerForm() {
+            if (confirm('Reset the form? Unsaved changes will be lost.')) window.location.href = '@Url.Action("Index", "Customer")';
+        }
+    </script>
+}
