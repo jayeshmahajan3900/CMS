@@ -1,0 +1,33 @@
+
+CREATE DATABASE CustomerManagementDB;
+GO
+
+USE CustomerManagementDB;
+GO
+
+CREATE TABLE Customers
+(
+    CustomerID INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(50) NOT NULL,
+    LastName NVARCHAR(50) NOT NULL,
+    DateOfBirth DATE NULL,
+    Gender NVARCHAR(10) NULL
+);
+GO
+
+CREATE TABLE CustomerAddresses
+(
+    AddressID INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    Address NVARCHAR(200) NOT NULL,
+    Pincode VARCHAR(10) NOT NULL,
+    City NVARCHAR(50) NULL,
+    State NVARCHAR(50) NULL,
+    Country NVARCHAR(50) NULL,
+
+    CONSTRAINT FK_CustomerAddresses_Customers
+        FOREIGN KEY (CustomerID)
+        REFERENCES Customers(CustomerID)
+        ON DELETE CASCADE
+);
+GO
